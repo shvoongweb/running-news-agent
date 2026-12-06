@@ -6,7 +6,7 @@ import time
 
 import requests
 
-from config import GEMINI_MODEL, NUM_STORIES, FOCUS_EVENT
+from config import GEMINI_MODEL, NUM_STORIES, FOCUS_EVENT, HOURS_WINDOW
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
 LIST_URL = "https://generativelanguage.googleapis.com/v1beta/models?key={key}"
@@ -28,7 +28,7 @@ _BAD_MODELS = set()
 
 
 PROMPT = """אתה עורך חדשות ריצה מקצועי הכותב בעברית לקהל ישראלי של רצים - מחובבים ועד תחרותיים.
-לפניך רשימת ידיעות (JSON) מ-36 השעות האחרונות מאתרי הריצה והאתלטיקה המובילים בעולם ומאתרים ישראליים. חלק מהידיעות כוללות שדה details עם טקסט מורחב - שם נמצאים הזמנים, התוצאות והציטוטים.
+לפניך רשימת ידיעות (JSON) מ-{hours} השעות האחרונות מאתרי הריצה והאתלטיקה המובילים בעולם ומאתרים ישראליים. חלק מהידיעות כוללות שדה details עם טקסט מורחב - שם נמצאים הזמנים, התוצאות והציטוטים.
 
 {focus_line}
 
@@ -155,6 +155,7 @@ def summarize(items):
     payload = [{k: v for k, v in it.items() if k != "image"} for it in items]
     prompt = PROMPT.format(
         n=NUM_STORIES - 1,
+        hours=HOURS_WINDOW,
         focus_line=focus_line,
         items=json.dumps(payload, ensure_ascii=False),
     )
