@@ -13,6 +13,15 @@ SOURCES = [
      "site": "https://www.runnersworld.com"},
     {"name": "Runner's Tribe",        "feed": "https://runnerstribe.com/feed/",
      "site": "https://runnerstribe.com"},
+    # מקורות שנוספו להרחבת הסריקה (אומתו כפעילים, מפרסמים מדי יום)
+    {"name": "Marathon Handbook",     "feed": "https://marathonhandbook.com/feed/",
+     "site": "https://marathonhandbook.com"},
+    {"name": "Fast Running",          "feed": "https://www.fastrunning.com/feed/",
+     "site": "https://www.fastrunning.com"},
+    {"name": "RunBlogRun",            "feed": "https://runblogrun.com/feed/",
+     "site": "https://runblogrun.com"},
+    {"name": "Sweat Elite",           "feed": "https://www.sweatelite.co/feed/",
+     "site": "https://www.sweatelite.co"},
     # מקורות ישראליים (לא כולל שוונג - זה האתר שלנו)
     {"name": "RUNPANEL",              "feed": "https://runpanel.co.il/feed/",
      "site": "https://runpanel.co.il"},
@@ -28,11 +37,11 @@ SOURCES = [
 # מקורות שלא נאספים לעולם (האתרים שלנו - אין טעם לצטט את עצמנו)
 BLOCKED_DOMAINS = ["shvoong.co.il"]
 
-# כמה שעות אחורה לאסוף ידיעות (בריצה קצב הפרסום נמוך מאופניים - חלון רחב יותר)
-HOURS_WINDOW = 36
+# כמה שעות אחורה לאסוף ידיעות (48 = יומיים, כדי לא לפספס ידיעות סוף שבוע)
+HOURS_WINDOW = 48
 
 # כמה ידיעות בכתבה היומית (כתבה ראשית + NUM_STORIES-1 ידיעות קצרות)
-NUM_STORIES = 5
+NUM_STORIES = 7
 
 # דגם Gemini (שכבה חינמית)
 GEMINI_MODEL = "gemini-3.5-flash"
@@ -47,4 +56,4 @@ BRAND_EMOJI = "🏃"
 FOCUS_EVENT = ""
 
 # תקרת פריטים גולמיים שנשלחים ל-Gemini לדירוג
-MAX_RAW_ITEMS = 40
+MAX_RAW_ITEMS = 90
