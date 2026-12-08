@@ -66,6 +66,20 @@ def _feature_text(f):
     return parts
 
 
+def post_note(text):
+    """הודעה קצרה לערוץ - למשל כשאין ידיעות חדשות במהדורה הזו."""
+    token = os.environ["TELEGRAM_BOT_TOKEN"]
+    chat_id = os.environ["TELEGRAM_CHAT_ID"]
+    r = requests.post(
+        API.format(token=token, method="sendMessage"),
+        json={"chat_id": chat_id, "text": text, "parse_mode": "HTML",
+              "disable_web_page_preview": True},
+        timeout=30,
+    )
+    r.raise_for_status()
+    print("[telegram] נשלחה הודעת -אין חדש-")
+
+
 def post_to_telegram(feature, stories, date_str, html_path, image_bytes=None,
                      image_name=None, image_credit=""):
     token = os.environ["TELEGRAM_BOT_TOKEN"]
