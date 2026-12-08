@@ -7,6 +7,7 @@ from datetime import datetime, timedelta, timezone
 import feedparser
 
 from config import SOURCES, HOURS_WINDOW, MAX_RAW_ITEMS, BLOCKED_DOMAINS
+from seen import load_seen
 
 
 def _strip_html(s):
@@ -62,6 +63,8 @@ def _full_text(entry):
 
 def fetch_all():
     cutoff = datetime.now(timezone.utc) - timedelta(hours=HOURS_WINDOW)
+    seen = load_seen()
+    skipped_seen = 0
     items = []
     for src in SOURCES:
         kept = 0
@@ -75,6 +78,10 @@ def fetch_all():
                 link = e.get("link") or src["site"]
                 if any(dom in link for dom in BLOCKED_DOMAINS):
                     continue  # אתרים שלנו - לא מצטטים את עצמנו
+
+                if link in seen:
+                    skipped_seen += 1
+                    continue  # כבר פורסם במהדורה קודמת
 
                 title = (e.get("title") or "").strip()
                 summary = _strip_html(e.get("summary") or "")[:600]
@@ -106,5 +113,6 @@ def fetch_all():
             print(f"[fetch] שגיאה ב-{src['name']}: {ex}")
 
     items.sort(key=lambda x: x["published"], reverse=True)
-    print(f"[fetch] סה\"כ {len(items)} ידיעות בחלון של {HOURS_WINDOW} שעות")
+    print(f"[fetch] סה\"כ {len(items)} ידיעות חדשות בחלון של {HOURS_WINDOW} שעות "
+          f"({skipped_seen} דולגו - פורסמו במהדורה קודמת)")
     return items[:MAX_RAW_ITEMS]
