@@ -6,13 +6,18 @@ from fetch_news import fetch_all
 from summarize import summarize
 from image_search import find_image, from_source
 from build_html import build_html
-from telegram_post import post_to_telegram
+from telegram_post import post_to_telegram, post_note
+from seen import load_seen, save_seen
 
 
 def main():
     items = fetch_all()
     if not items:
-        print("[main] אין ידיעות בחלון הזמן - מסיימים בלי לפרסם")
+        print("[main] אין ידיעות חדשות מאז המהדורה הקודמת")
+        try:
+            post_note("🏃 <b>חדשות עולם הריצה</b>\n\nאין ידיעות חדשות מאז המהדורה הקודמת. נתראה במהדורה הבאה.")
+        except Exception as ex:
+            print(f"[main] שליחת הודעת -אין חדש- נכשלה: {ex}")
         return
 
     feature, stories = summarize(items)
@@ -47,6 +52,9 @@ def main():
     except Exception as ex:
         print(f"[main] שליחת טלגרם נכשלה: {ex}")
         sys.exit(1)
+
+    published = [(feature or {}).get("source_url")] + [s.get("source_url") for s in stories]
+    save_seen(load_seen(), [u for u in published if u])
 
     print("[main] הצינור הסתיים בהצלחה ✓")
 
