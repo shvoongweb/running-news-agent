@@ -3,10 +3,38 @@
 import html
 import os
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 
 from config import BRAND_TITLE, BRAND_EMOJI
 
 DOCS_DIR = "docs"
+IL_TZ = ZoneInfo("Asia/Jerusalem")  # מטפל אוטומטית בשעון קיץ/חורף
+EDITION_NAMES = {1: "מהדורת בוקר", 2: "מהדורת צהריים", 3: "מהדורת ערב"}
+
+
+def _edition_num(hour):
+    """מספר המהדורה לפי שעת ההרצה בישראל."""
+    if hour < 11:
+        return 1
+    if hour < 17:
+        return 2
+    return 3
+
+
+def _archive_label(fname):
+    """טקסט ידידותי לארכיון מתוך שם הקובץ."""
+    stem = fname[:-5]
+    parts = stem.rsplit("-", 1)
+    if len(parts) == 2 and parts[1].isdigit() and int(parts[1]) in EDITION_NAMES:
+        try:
+            d = datetime.strptime(parts[0], "%Y-%m-%d").strftime("%d.%m.%Y")
+        except ValueError:
+            d = parts[0]
+        return f"{d} · {EDITION_NAMES[int(parts[1])]}"
+    try:
+        return datetime.strptime(stem, "%Y-%m-%d").strftime("%d.%m.%Y")
+    except ValueError:
+        return stem
 
 CSS = """
 body{font-family:'Segoe UI',Arial,sans-serif;direction:rtl;background:#f5f6fa;margin:0;color:#1a1a2e}
@@ -99,7 +127,7 @@ def _rebuild_archive():
         if f.endswith(".html") and f not in ("index.html", "archive.html")
     )
     links = "".join(
-        f'<article><p class="src"><a href="{f}">📰 {f.replace(".html", "")}</a></p></article>'
+        f'<article><p class="src"><a href="{f}">📰 {_archive_label(f)}</a></p></article>'
         for f in reversed(files)
     )
     page = f"""<!DOCTYPE html>
@@ -112,14 +140,15 @@ def _rebuild_archive():
 
 
 def build_html(feature, stories, image_url=None, image_credit=""):
-    il_now = datetime.now(timezone.utc) + timedelta(hours=3)  # שעון ישראל (קיץ)
-    date_str = il_now.strftime("%d.%m.%Y")
+    il_now = datetime.now(IL_TZ)
+    edition = _edition_num(il_now.hour)
+    date_str = f"{il_now.strftime('%d.%m.%Y')} · {EDITION_NAMES[edition]}"
     file_date = il_now.strftime("%Y-%m-%d")
 
     os.makedirs(DOCS_DIR, exist_ok=True)
     page = build_page(feature, stories, date_str, image_url, image_credit)
 
-    daily_path = os.path.join(DOCS_DIR, f"{file_date}.html")
+    daily_path = os.path.join(DOCS_DIR, f"{file_date}-{edition}.html")
     for path in (daily_path, os.path.join(DOCS_DIR, "index.html")):
         with open(path, "w", encoding="utf-8") as f:
             f.write(page)
